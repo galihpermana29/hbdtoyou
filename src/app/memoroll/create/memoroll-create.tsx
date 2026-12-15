@@ -115,7 +115,7 @@ interface Published {
  * Every step holds local state and nothing more. The backend is asked exactly
  * once, when Publish is pressed: one POST that creates the event published
  * and spends the credit, or one refusal the problem line prints with every
- * answer kept (CONTEXT.md - a Draft lives only in this browser, and a
+ * answer kept (GLOSSARY.md - a Draft lives only in this browser, and a
  * MemoRoll is created published or not at all).
  */
 export default function MemorollCreate({

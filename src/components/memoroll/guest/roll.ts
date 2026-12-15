@@ -11,7 +11,7 @@ export interface GalleryPhoto {
   stamp: string | null;
   /** Who took this. Signed on My Roll prints; the preview's secret on ALL. */
   shooter: string;
-  /** The guest's own Shot, which the Reveal never gates (CONTEXT.md). */
+  /** The guest's own Shot, which the Reveal never gates (GLOSSARY.md). */
   own: boolean;
 }
 

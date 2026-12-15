@@ -308,7 +308,7 @@ That deviation is withdrawn on 2026-08-18.
 The uploads endpoint takes video/mp4 - confirmed by the owner by hand, and documented at 50MB a file - so the Create Flow asks every couple for their own teaser and the camera plays what they gave.
 The screen is empty on a draft that has not been given one yet, which is what a camera with no film in it looks like.
 Which film is `hbd-1qh`'s question: the one the owner chose, `DQgtgRZqhws`, has embedding disabled on YouTube and renders "Video tidak tersedia" inside the camera, so until embedding is enabled or another video is named the screen plays a plainly marked placeholder, `FALLBACK_TEASER_VIDEO` in `LoveStory.tsx`.
-That makes it the product's one Fallback, and CONTEXT.md's Fallback entry names it as the exception: invented at render time, standing in for a value no couple can yet give, and never reaching the backend.
+That makes it the product's one Fallback, and GLOSSARY.md's Fallback entry names it as the exception: invented at render time, standing in for a value no couple can yet give, and never reaching the backend.
 It is temporary by construction - the invitation already prefers `loveStoryVideo` whenever a record holds one, so the moment the backend takes mp4 a couple's own film takes the screen and the shared one is never drawn for them again.
 
 The check does not assert the film and cannot: it has no copy, and the harness has no vocabulary for an iframe or a video, so it is media the way the photographs are.

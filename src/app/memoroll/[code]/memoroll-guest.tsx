@@ -254,7 +254,7 @@ export default function MemorollGuest({
   const startsMs = Date.parse(event.starts_at);
   /**
    * The Reveal. `ends_at` is it for every event this app creates - shooting
-   * runs to the Reveal (CONTEXT.md) - and a foreign event with a later
+   * runs to the Reveal (GLOSSARY.md) - and a foreign event with a later
    * `reveal_at` only reveals later than this clock says, never earlier,
    * because the server still withholds the photos.
    */

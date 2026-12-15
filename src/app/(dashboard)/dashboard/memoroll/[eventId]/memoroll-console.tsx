@@ -460,7 +460,7 @@ export default function MemorollConsole({
     if (shots !== stored.shots) changes.shot_limit = shots;
     if (opens !== stored.opens) changes.starts_at = startsAt;
     if (reveal !== stored.reveal) {
-      // Shooting runs to the Reveal (CONTEXT.md): the two travel together.
+      // Shooting runs to the Reveal (GLOSSARY.md): the two travel together.
       changes.ends_at = revealAt;
       changes.reveal_at = revealAt;
     }

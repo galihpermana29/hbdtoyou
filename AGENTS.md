@@ -66,7 +66,7 @@ corrects it back, which looks exactly like scrolling to the wrong place. Wait fo
 the layout to settle.
 
 **Nothing is invented for an unanswered field.** A blank answer stays blank all
-the way to the saved record and the invitation. See CONTEXT.md for Prefill
+the way to the saved record and the invitation. See GLOSSARY.md for Prefill
 against Fallback - the distinction is load-bearing, and blurring it once put the
 designer's own wedding into other people's saved records.
 
@@ -95,7 +95,7 @@ nothing about them appears in the browser's network panel.
 
 ## Domain
 
-The glossary is `CONTEXT.md` at the workspace root. Use its vocabulary in names,
+The glossary is `GLOSSARY.md` at the workspace root. Use its vocabulary in names,
 tests, tickets and commit messages - it exists because the same word was meaning
 two things and the confusion reached production.
 

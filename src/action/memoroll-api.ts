@@ -393,7 +393,7 @@ export async function deleteMemorollPhoto(
 /**
  * Change what an event says or allows, after it is published. Partial: send
  * only what changed. Callers changing the reveal send `ends_at` and
- * `reveal_at` together and equal - shooting runs to the Reveal (CONTEXT.md),
+ * `reveal_at` together and equal - shooting runs to the Reveal (GLOSSARY.md),
  * and an update that split them would reopen the countdown phase nothing
  * renders.
  */

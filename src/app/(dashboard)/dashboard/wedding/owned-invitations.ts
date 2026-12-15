@@ -132,7 +132,7 @@ export interface OwnedInvitations {
 /**
  * What a row is called when the couple have not said who they are.
  *
- * Not a Fallback in the sense CONTEXT.md forbids: nothing invented here is
+ * Not a Fallback in the sense GLOSSARY.md forbids: nothing invented here is
  * stored, sent to the backend, or shown to a guest. This is the product
  * labelling a row on the couple's own screen, and a row with no label at all is
  * one they cannot tell from the row beneath it. What the invitation itself does

@@ -13,7 +13,7 @@ import { serializeMemorollRecord } from '@/lib/memoroll-record';
  *   unauthenticated preview returns only `host_name`, so that is what every
  *   guest surface reads; `title` keeps the content row and the owner listing
  *   from being nameless.
- * - `ends_at` is `reveal_at`. Shooting runs to the Reveal (CONTEXT.md), the
+ * - `ends_at` is `reveal_at`. Shooting runs to the Reveal (GLOSSARY.md), the
  *   backend's countdown phase never occurs, and the creator is never asked a
  *   third time question the design does not draw.
  * - vibe, venue, address and the geofence switch have no backend fields and
