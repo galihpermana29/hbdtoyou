@@ -612,7 +612,7 @@ export const EVENT_NOT_PUBLISHED = 'EVENT_NOT_PUBLISHED';
 
 // What a creator sends when the flow's last step publishes. `ends_at` is
 // always `reveal_at`: shooting runs to the Reveal and there is no separate
-// moment the cameras are collected (CONTEXT.md), so the backend's countdown
+// moment the cameras are collected (GLOSSARY.md), so the backend's countdown
 // phase never occurs.
 export interface IMemorollPayload {
   template_id: string;
@@ -752,7 +752,7 @@ export interface IMemorollParticipant {
 // A partial update to one event: send only what changed. `title`, `caption`
 // and `detail_content_json_text` land on the content row, the rest on
 // `memoroll_events`. `ends_at` must travel with `reveal_at` and equal it -
-// shooting runs to the Reveal (CONTEXT.md).
+// shooting runs to the Reveal (GLOSSARY.md).
 export interface IMemorollUpdatePayload {
   title?: string;
   caption?: string;

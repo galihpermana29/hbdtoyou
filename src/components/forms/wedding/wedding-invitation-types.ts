@@ -448,7 +448,7 @@ function pickPhoto(photos: string[] | undefined, index: number): string {
  *
  * A Prefill is the other thing and is not done here. It belongs in the form's
  * initial values, where the couple can see it, edit it and clear it, and where
- * it is theirs from the moment the field is drawn. See CONTEXT.md for both
+ * it is theirs from the moment the field is drawn. See GLOSSARY.md for both
  * terms.
  */
 export function formValuesToContent(
@@ -864,7 +864,7 @@ function photoList(photo: string | undefined): string[] {
  * leaves a Prefill standing - so a couple who deliberately cleared the
  * scripture would open their invitation to find it back, offered as though they
  * had chosen it. An answer they cleared is an answer, and it reads back empty.
- * See CONTEXT.md for Prefill against Fallback.
+ * See GLOSSARY.md for Prefill against Fallback.
  *
  * The greeting message is not here. It is not one of the form's fields - it is
  * written on the guest invites step, which is not a form - so it is read off
@@ -937,7 +937,7 @@ export function contentToFormValues(
  * field where they can see it, change it and clear it - theirs from the first
  * paint, saved like anything they typed, and gone for good if they delete it.
  * That is the whole difference: a Prefill is an answer offered, a Fallback is an
- * answer assumed. See CONTEXT.md.
+ * answer assumed. See GLOSSARY.md.
  *
  * The rest is the state a field cannot start without: an empty list for every
  * field that holds files, and the three switches, each of which starts on.
