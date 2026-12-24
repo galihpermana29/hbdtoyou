@@ -19,7 +19,10 @@ import { QRCodeCanvas } from 'qrcode.react';
 import { useEffect, useRef, useState } from 'react';
 
 import type { IMemorollEventResponse } from '@/action/interfaces';
+import { getOwnedMemorollEventClient } from '@/action/memoroll-client-api';
 import { downloadMemoRollKit } from '@/lib/memoroll-poster';
+import { memorollRecordFrom } from '@/lib/memoroll-record';
+import { deviceZone, sayInZone } from '@/lib/memoroll-timezone';
 
 /** How wide the guest page is drawn; the scale every face is computed from. */
 const DESIGN_WIDTH = 375;
@@ -31,18 +34,17 @@ const primary =
   'block w-full rounded-full border border-[#E34013] bg-[#E34013] px-[14px] py-[10px] text-center text-[14px] font-[600] leading-[20px] text-white hover:opacity-90';
 const note = 'text-[13px] font-[400] leading-[18px] text-[#667085]';
 
-/** The event's opening moment, said the way the dashboard says dates. */
+/**
+ * The event's opening moment, in English with its zone named.
+ *
+ * The listing's rows do not carry the record that holds the event's own
+ * zone (they come back without `detail_content_json_text`), so this one line
+ * is said on this browser's clock and names it, "12 Feb 2027, 19:00 AEDT",
+ * rather than passing it off as the venue's. The console says it on the
+ * venue's clock.
+ */
 function opensOn(iso: string): string {
-  const at = new Date(Date.parse(iso));
-  return isNaN(at.getTime())
-    ? ''
-    : at.toLocaleString(undefined, {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
+  return sayInZone(iso, deviceZone());
 }
 
 /** The letters a coverless face wears: the event's initials. */
@@ -204,19 +206,33 @@ export default function MemorollListing({
     const canvas = qrCanvas.current;
     if (!qrFor || !canvas) return;
     let cancelled = false;
-    downloadMemoRollKit(
-      {
-        eventName: qrFor.title,
-        url: `${window.location.origin}/memoroll/${qrFor.code}`,
-        shots: qrFor.shot_limit,
-        revealAt: qrFor.reveal_at ?? qrFor.ends_at,
-        qr: canvas,
-      },
-      {
-        qr: `memoroll-qr-${qrFor.code}.png`,
-        poster: `memoroll-poster-${qrFor.code}.png`,
-      }
-    )
+    // The poster prints the Reveal on the event's own clock, and the zone is
+    // in the record the listing's rows leave out: one read of this roll.
+    // Without it the poster falls back to WIB, as a roll made before zones
+    // were stored was.
+    getOwnedMemorollEventClient(qrFor.id)
+      .then((res) =>
+        res.success && res.data
+          ? memorollRecordFrom(res.data.detail_content_json_text)?.timeZone
+          : undefined
+      )
+      .catch(() => undefined)
+      .then((timeZone) =>
+        downloadMemoRollKit(
+          {
+            eventName: qrFor.title,
+            url: `${window.location.origin}/memoroll/${qrFor.code}`,
+            shots: qrFor.shot_limit,
+            revealAt: qrFor.reveal_at ?? qrFor.ends_at,
+            timeZone,
+            qr: canvas,
+          },
+          {
+            qr: `memoroll-qr-${qrFor.code}.png`,
+            poster: `memoroll-poster-${qrFor.code}.png`,
+          }
+        )
+      )
       .then((result) =>
         trackMemoRoll('memoroll_qr_downloaded', {
           result,

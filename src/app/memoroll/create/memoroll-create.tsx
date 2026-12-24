@@ -46,6 +46,7 @@ import {
   reducedScreenVariants,
 } from '@/components/memoroll/ui/motion';
 import PushScreen from '@/components/memoroll/ui/push-screen';
+import { draftZone } from '@/lib/memoroll-timezone';
 import { buildMemorollPayload, momentIso } from './payload';
 
 /**
@@ -265,8 +266,14 @@ export default function MemorollCreate({
         }
         // Same day is fine - the same minute is not: the roll needs at
         // least five minutes open, or it reveals before anyone has shot.
-        const opens = Date.parse(`${draft.opensOn}T${draft.opensAt}`);
-        const reveal = Date.parse(`${draft.revealOn}T${draft.revealAt}`);
+        // Read on the event's clock, as the payload will be.
+        const zone = draftZone(draft.timeZone);
+        const opens = Date.parse(
+          momentIso(draft.opensOn, draft.opensAt, zone) ?? ''
+        );
+        const reveal = Date.parse(
+          momentIso(draft.revealOn, draft.revealAt, zone) ?? ''
+        );
         if (!isNaN(opens) && !isNaN(reveal) && reveal < opens + 5 * 60_000) {
           return 'The reveal has to be at least five minutes after the roll opens.';
         }
@@ -680,6 +687,7 @@ export default function MemorollCreate({
               <TimeStep
                 opensOn={draft.opensOn}
                 opensAt={draft.opensAt}
+                timeZone={draftZone(draft.timeZone)}
                 onChange={patch}
                 onBack={back}
                 onContinue={next}
@@ -712,6 +720,7 @@ export default function MemorollCreate({
               <RevealStep
                 revealOn={draft.revealOn}
                 revealAt={draft.revealAt}
+                timeZone={draftZone(draft.timeZone)}
                 onChange={patch}
                 onBack={back}
                 onCreate={next}
@@ -772,7 +781,13 @@ export default function MemorollCreate({
               downloadName={`memoroll-qr-${published.code}.png`}
               poster={{
                 shots: draft.shotsPerGuest,
-                revealAt: momentIso(draft.revealOn, draft.revealAt) ?? '',
+                revealAt:
+                  momentIso(
+                    draft.revealOn,
+                    draft.revealAt,
+                    draftZone(draft.timeZone)
+                  ) ?? '',
+                timeZone: draftZone(draft.timeZone),
               }}
               onOpenDashboard={() =>
                 router.push(`/dashboard/memoroll/${published.id}`)

@@ -56,7 +56,7 @@ export default function QrSheet({
    * tables without laying one out (owner, 2026-11-23). Only offered where
    * the QR is: it is drawn around the same print-size code.
    */
-  poster?: { shots: number; revealAt: string };
+  poster?: { shots: number; revealAt: string; timeZone?: string };
 }) {
   const reduce = useReducedMotion();
   const { backdropOpacity, dragProps } = useSheetDrag(onClose);

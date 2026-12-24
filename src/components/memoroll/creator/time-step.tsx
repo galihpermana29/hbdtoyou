@@ -3,6 +3,7 @@
 import Field from '../ui/field';
 import { CalendarIcon, ClockIcon } from '../ui/icons';
 import StepShell from './step-shell';
+import ZoneField from './zone-field';
 
 /**
  * Step four: when the roll opens (creator-07).
@@ -16,17 +17,27 @@ import StepShell from './step-shell';
  * confusing (2026-08-30), so the same two fields now open the platform's own
  * pickers - the pill, the label and the icon unchanged, the answers arriving
  * as `YYYY-MM-DD` and `HH:mm`.
+ *
+ * Both are read on the venue's clock, which the time-zone field under them
+ * names (2026-12-24): it starts on this device's zone and the Reveal step
+ * uses the same one.
  */
 export default function TimeStep({
   opensOn,
   opensAt,
+  timeZone,
   onChange,
   onBack,
   onContinue,
 }: {
   opensOn: string;
   opensAt: string;
-  onChange: (patch: { opensOn?: string; opensAt?: string }) => void;
+  timeZone?: string;
+  onChange: (patch: {
+    opensOn?: string;
+    opensAt?: string;
+    timeZone?: string;
+  }) => void;
   onBack: () => void;
   onContinue: () => void;
 }) {
@@ -54,6 +65,12 @@ export default function TimeStep({
           onChange={(value) => onChange({ opensAt: value })}
           icon={<ClockIcon className="h-[24px] w-[24px]" />}
         />
+        {timeZone ? (
+          <ZoneField
+            value={timeZone}
+            onChange={(zone) => onChange({ timeZone: zone })}
+          />
+        ) : null}
       </div>
     </StepShell>
   );

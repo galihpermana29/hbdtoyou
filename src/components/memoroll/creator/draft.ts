@@ -72,6 +72,13 @@ export interface MemorollDraft {
   /** When the roll develops, which is the Reveal. */
   revealOn: string;
   revealAt: string;
+  /**
+   * The IANA zone both times are typed on: the venue's clock. Empty until the
+   * creator picks one, which means this device's zone (draftZone in
+   * memoroll-timezone.ts) - the draft is first made on the server, which
+   * cannot know where the creator is.
+   */
+  timeZone: string;
 }
 
 /**

@@ -22,6 +22,7 @@ import { AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import DemoDock from '../demo-dock';
 import { clearDemoEvent, momentOf, saveDemoEvent } from '../demo-event';
+import { draftZone } from '@/lib/memoroll-timezone';
 import { MOCK_WEDDING } from '../mock';
 import { SAMPLE_SOURCES } from '../mock';
 import {
@@ -83,6 +84,7 @@ const DESIGNED_DRAFT: MemorollDraft = {
   shotsPerGuest: 10,
   revealOn: '2026-05-04',
   revealAt: '12:00',
+  timeZone: '',
 };
 
 /** The stack behind the welcome's sentence. */
@@ -152,8 +154,16 @@ export default function CreatorDemo() {
       coverStyle: draft.coverStyle,
       photos: draft.photos,
       shotsPerGuest: draft.shotsPerGuest,
-      opensAt: momentOf(draft.opensOn, draft.opensAt),
-      revealAt: momentOf(draft.revealOn, draft.revealAt),
+      opensAt: momentOf(
+        draft.opensOn,
+        draft.opensAt,
+        draftZone(draft.timeZone)
+      ),
+      revealAt: momentOf(
+        draft.revealOn,
+        draft.revealAt,
+        draftZone(draft.timeZone)
+      ),
     });
 
   /**
@@ -273,6 +283,7 @@ export default function CreatorDemo() {
               <TimeStep
                 opensOn={draft.opensOn}
                 opensAt={draft.opensAt}
+                timeZone={draftZone(draft.timeZone)}
                 onChange={patch}
                 onBack={back}
                 onContinue={next}
@@ -305,6 +316,7 @@ export default function CreatorDemo() {
               <RevealStep
                 revealOn={draft.revealOn}
                 revealAt={draft.revealAt}
+                timeZone={draftZone(draft.timeZone)}
                 onChange={patch}
                 onBack={back}
                 onCreate={() => {

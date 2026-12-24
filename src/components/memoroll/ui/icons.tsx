@@ -77,6 +77,27 @@ export function ClockIcon({ className = '' }: { className?: string }) {
   );
 }
 
+/** The venue's time zone, beside the hours typed on its clock. */
+export function GlobeIcon({ className = '' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      fill="none"
+      aria-hidden
+      xmlns="http://www.w3.org/2000/svg">
+      <circle cx="12" cy="12" r="9.25" fill="currentColor" />
+      <path
+        d="M3.5 12h17M12 3.2c2.4 2.4 3.6 5.3 3.6 8.8S14.4 18.4 12 20.8M12 3.2C9.6 5.6 8.4 8.5 8.4 12s1.2 6.4 3.6 8.8"
+        stroke={colour.paper}
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 /**
  * A photograph that is not there yet: the frame of one, with a sun and a hill
  * inside it.
