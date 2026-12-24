@@ -14,6 +14,7 @@
  */
 
 import type { CoverStyle } from '@/components/memoroll/guest/cover';
+import { wallTimeToIso } from '@/lib/memoroll-timezone';
 
 const STORAGE_KEY = 'memoroll-demo:event';
 
@@ -34,7 +35,12 @@ export interface DemoEvent {
 }
 
 /** The creator's date and time fields as one moment, local time. */
-export function momentOf(date: string, time: string): number {
+export function momentOf(date: string, time: string, zone?: string): number {
+  if (zone) {
+    const [hour, minute] = (time || '00:00').split(':').map(Number);
+    const iso = wallTimeToIso(date, hour || 0, minute || 0, zone);
+    if (iso) return Date.parse(iso);
+  }
   const at = new Date(`${date}T${time || '00:00'}`);
   return at.getTime();
 }

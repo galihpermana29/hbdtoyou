@@ -3,6 +3,7 @@ import dayjs from 'dayjs';
 import type { IMemorollPayload } from '@/action/interfaces';
 import type { MemorollDraft } from '@/components/memoroll/creator/draft';
 import { serializeMemorollRecord } from '@/lib/memoroll-record';
+import { draftZone, wallTimeToIso } from '@/lib/memoroll-timezone';
 
 /**
  * The creator's answers, turned into the one payload the flow ever sends.
@@ -69,17 +70,27 @@ function parseHour(raw: string): number | null {
 }
 
 /**
- * A day and an hour as the moment they name, written the way the wedding
- * writes its own: with Jakarta's offset on it, because that is where the
- * product's events are and a bare stamp would move by the browser's zone.
+ * A day and an hour as the moment they name on the event's own clock, with
+ * that zone's offset on it ("2027-02-12T19:00:00+11:00" for Sydney).
+ *
+ * Until 2026-12-24 every time was read as WIB, so a wedding abroad opened and
+ * revealed hours off; the creator types the venue's wall clock, and `zone` is
+ * the venue's zone (memoroll-timezone.ts).
  */
-export function momentIso(day: string, hour: string): string | null {
+export function momentIso(
+  day: string,
+  hour: string,
+  zone: string
+): string | null {
   const parsedDay = parseDay(day);
   const minutes = parseHour(hour);
   if (!parsedDay || minutes === null) return null;
-  const hh = String(Math.floor(minutes / 60)).padStart(2, '0');
-  const mm = String(minutes % 60).padStart(2, '0');
-  return `${parsedDay.format('YYYY-MM-DD')}T${hh}:${mm}:00+07:00`;
+  return wallTimeToIso(
+    parsedDay.format('YYYY-MM-DD'),
+    Math.floor(minutes / 60),
+    minutes % 60,
+    zone
+  );
 }
 
 export type PayloadBuilt =
@@ -98,15 +109,16 @@ export function buildMemorollPayload(
   draft: MemorollDraft,
   weddingId: string | null
 ): PayloadBuilt {
-  const startsAt = momentIso(draft.opensOn, draft.opensAt);
+  const zone = draftZone(draft.timeZone);
+  const startsAt = momentIso(draft.opensOn, draft.opensAt, zone);
   if (!startsAt) {
     return {
       problem:
-        'The roll needs an opening date and hour - pick both on the TIme step.',
+        'The roll needs an opening date and hour - pick both on the Time step.',
     };
   }
 
-  const revealAt = momentIso(draft.revealOn, draft.revealAt);
+  const revealAt = momentIso(draft.revealOn, draft.revealAt, zone);
   if (!revealAt) {
     return {
       problem:
@@ -138,6 +150,7 @@ export function buildMemorollPayload(
         venue: draft.venue.trim(),
         address: draft.address.trim(),
         onlyAtTheVenue: draft.onlyAtTheVenue,
+        timeZone: zone,
       }),
       starts_at: startsAt,
       ends_at: revealAt,

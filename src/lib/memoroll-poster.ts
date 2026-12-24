@@ -4,6 +4,7 @@ import tape from '@/assets/memoroll/cover-tape.png';
 import memoifyMark from '@/assets/memoroll/memoify-mark.png';
 import wordmark from '@/assets/memoroll/wordmark.svg';
 import { body, mono, script } from '@/components/memoroll/ui/fonts';
+import { eventZoneOr, zoneLabel } from '@/lib/memoroll-timezone';
 
 /**
  * The poster a creator prints for the tables: the roll's QR, with the three
@@ -20,9 +21,9 @@ import { body, mono, script } from '@/components/memoroll/ui/fonts';
  *
  * What changes from roll to roll: the event's name, the QR and its address,
  * how many shots a guest gets, and when the roll develops. The wording is the
- * owner's, and it is in Indonesian whatever the creator's own language,
- * because it is read by the guests of an Indonesian wedding, not by the
- * creator.
+ * owner's. It was written in Indonesian for Indonesian weddings until
+ * 2026-12-24, when the owner asked for every word of MemoRoll in English,
+ * this sign included, now that rolls are made for events abroad too.
  */
 
 const PAGE = { width: 1240, height: 1754 };
@@ -49,6 +50,11 @@ export interface MemoRollPoster {
   /** When the roll develops, as an ISO date. */
   revealAt: string;
   /**
+   * The event's IANA zone, the clock the Reveal is printed on. Absent for a
+   * roll made before zones were stored, which was made in WIB.
+   */
+  timeZone?: string;
+  /**
    * The QR, already drawn with its own quiet margin (qrcode.react's canvas).
    * Made by the caller, because the caller already makes one to download.
    */
@@ -65,19 +71,20 @@ function load(src: string) {
 }
 
 /**
- * The Reveal the way a film camera stamps a date: "24 05 ’26 · 20.00 WIB".
+ * The Reveal the way a film camera stamps a date: "24 05 ’26 · 20:00 AEDT".
  *
- * Read in Jakarta's clock whatever the browser's, because that is the clock
- * the product keeps: an event's hours are entered and stored as WIB (see
- * momentIso in the create flow), so a creator downloading their poster from
- * another zone still gets the hour they typed.
+ * Read on the event's own clock whatever the browser's (memoroll-timezone.ts):
+ * the hours were typed on the venue's wall clock, so a creator downloading the
+ * poster from another zone still gets the hour they typed, named for where the
+ * guests will read it. A roll with no stored zone was made in WIB.
  */
-export function revealStamp(revealAt: string) {
+export function revealStamp(revealAt: string, timeZone?: string) {
   const date = new Date(revealAt);
   if (Number.isNaN(date.getTime())) return null;
+  const zone = eventZoneOr(timeZone);
   const parts = Object.fromEntries(
     new Intl.DateTimeFormat('en-GB', {
-      timeZone: 'Asia/Jakarta',
+      timeZone: zone,
       day: '2-digit',
       month: '2-digit',
       year: '2-digit',
@@ -88,7 +95,10 @@ export function revealStamp(revealAt: string) {
       .formatToParts(date)
       .map((part) => [part.type, part.value])
   );
-  return `${parts.day} ${parts.month} ’${parts.year} · ${parts.hour}.${parts.minute} WIB`;
+  return `${parts.day} ${parts.month} ’${parts.year} · ${parts.hour}:${parts.minute} ${zoneLabel(
+    zone,
+    date.getTime()
+  )}`;
 }
 
 /** "https://www.memoify.live/memoroll/abc" as a guest would type it. */
@@ -211,14 +221,14 @@ export async function drawMemoRollPoster(poster: MemoRollPoster) {
   const BODY = body.style.fontFamily;
   const MONO = mono.style.fontFamily;
 
-  const stamp = revealStamp(poster.revealAt);
+  const stamp = revealStamp(poster.revealAt, poster.timeZone);
   const address = typed(poster.url);
 
   // A canvas only draws a face the page has already fetched, and none of
   // these may have been used on the screen the button is on.
   await Promise.all([
     document.fonts.load(`400 106px ${SCRIPT}`, poster.eventName),
-    document.fonts.load(`400 33px ${BODY}`, 'Hari ini'),
+    document.fonts.load(`400 33px ${BODY}`, 'Today'),
     document.fonts.load(`600 25px ${BODY}`, 'Scan'),
     document.fonts.load(`700 28px ${BODY}`, 'Scan'),
     document.fonts.load(`400 23px ${MONO}`, `${address}${stamp ?? ''}`),
@@ -316,7 +326,7 @@ export async function drawMemoRollPoster(poster: MemoRollPoster) {
 
   y += 14;
   ctx.font = `400 33px ${BODY}`;
-  ctx.fillText('Hari ini kamu juga fotografernya.', CENTRE, y + 27);
+  ctx.fillText('Today, you’re a photographer too.', CENTRE, y + 27);
   y += 33 + 64;
 
   // The QR, on a print of its own, taped up by two corners.
@@ -372,7 +382,7 @@ export async function drawMemoRollPoster(poster: MemoRollPoster) {
 
   // The pill.
   ctx.font = `600 25px ${BODY}`;
-  const pill = 'Scan pakai kamera HP, nggak perlu install aplikasi';
+  const pill = 'Scan with your phone camera, no app needed';
   const pillW = ctx.measureText(pill).width + 64;
   ctx.fillStyle = FLAME;
   roundRect(ctx, CENTRE - pillW / 2, y, pillW, 52, 26);
@@ -386,23 +396,23 @@ export async function drawMemoRollPoster(poster: MemoRollPoster) {
     {
       title: 'Scan QR',
       lines: [
-        [{ text: 'Pakai kamera', font: `400 20.5px ${BODY}`, colour: MUTED }],
-        [{ text: 'HP kamu', font: `400 20.5px ${BODY}`, colour: MUTED }],
+        [{ text: 'With your', font: `400 20.5px ${BODY}`, colour: MUTED }],
+        [{ text: 'phone camera', font: `400 20.5px ${BODY}`, colour: MUTED }],
       ],
     },
     {
-      title: 'Tulis nama',
+      title: 'Add your name',
       lines: [
         [
           {
-            text: 'Supaya ketahuan',
+            text: 'So everyone knows',
             font: `400 20.5px ${BODY}`,
             colour: MUTED,
           },
         ],
         [
           {
-            text: 'ini foto dari siapa',
+            text: 'who took each photo',
             font: `400 20.5px ${BODY}`,
             colour: MUTED,
           },
@@ -410,12 +420,12 @@ export async function drawMemoRollPoster(poster: MemoRollPoster) {
       ],
     },
     {
-      title: 'Jepret',
+      title: 'Shoot',
       lines: [
         [
-          { text: 'Jatahmu ', font: `400 20.5px ${BODY}`, colour: MUTED },
+          { text: 'You get ', font: `400 20.5px ${BODY}`, colour: MUTED },
           {
-            text: `${poster.shots} foto`,
+            text: `${poster.shots} shots`,
             font: `700 20.5px ${BODY}`,
             colour: INK,
           },
@@ -423,7 +433,7 @@ export async function drawMemoRollPoster(poster: MemoRollPoster) {
         ],
         [
           {
-            text: 'Pakai baik-baik!',
+            text: 'Make them count!',
             font: `400 20.5px ${BODY}`,
             colour: MUTED,
           },
@@ -485,7 +495,7 @@ export async function drawMemoRollPoster(poster: MemoRollPoster) {
     ctx.setLineDash([]);
     ctx.fillStyle = MUTED;
     ctx.font = `400 24px ${BODY}`;
-    ctx.fillText('Fotonya akan terbuka pada', CENTRE, y + 46);
+    ctx.fillText('Your photos open on', CENTRE, y + 46);
     ctx.fillStyle = STAMP;
     ctx.font = `400 46px ${MONO}`;
     ctx.fillText(stamp, CENTRE, y + 100);
@@ -499,7 +509,7 @@ export async function drawMemoRollPoster(poster: MemoRollPoster) {
     ctx,
     [
       {
-        text: 'Jangan lupa cek email kamu ya. Kalo kamu pengen pake MemoRoll juga',
+        text: 'Don’t forget to check your email. Want MemoRoll at',
         font: small,
         colour: SOFT,
       },
@@ -511,7 +521,7 @@ export async function drawMemoRollPoster(poster: MemoRollPoster) {
     ctx,
     [
       {
-        text: 'di nikahan kamu nanti, cek Instagram ',
+        text: 'your own wedding? Find us on Instagram ',
         font: small,
         colour: SOFT,
       },

@@ -38,6 +38,13 @@ import { buildRollZip } from '@/lib/memoroll-zip';
 // The create flow's own path for a cover photograph (memoroll-create.tsx),
 // so a photo replaced here is stored where the first ones were.
 import { newUploadImageWithAPI } from '@/lib/upload';
+import {
+  eventZoneOr,
+  isoToWallInput,
+  sayInZone,
+  wallInputToIso,
+  zoneLabel,
+} from '@/lib/memoroll-timezone';
 
 const card =
   'rounded-[20px] border border-[#dadada] bg-white p-[20px] flex flex-col gap-[12px]';
@@ -85,34 +92,28 @@ function coverStyleFrom(stored: string): CoverStyle {
   return stored === 'taped' || stored === 'simple' ? stored : 'collage';
 }
 
-/** An ISO stamp as a `datetime-local` value in this browser's zone. */
-function localInputFrom(iso: string): string {
-  const at = new Date(Date.parse(iso));
-  if (isNaN(at.getTime())) return '';
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(
-    at.getDate()
-  )}T${pad(at.getHours())}:${pad(at.getMinutes())}`;
+/**
+ * The console's times are the event's own clock, not this browser's
+ * (2026-12-24): the creator typed them on the venue's wall clock, and an owner
+ * opening the console from another zone must see, and edit, those same hours.
+ * The zone is in the event's record; a roll made before it was stored was
+ * made in WIB (memoroll-timezone.ts).
+ */
+
+/** An ISO stamp as a `datetime-local` value on the event's clock. */
+function localInputFrom(iso: string, zone: string): string {
+  return isoToWallInput(iso, zone);
 }
 
-/** A `datetime-local` value as the ISO stamp the backend stores. */
-function isoFrom(local: string): string | null {
-  const at = new Date(local);
-  return isNaN(at.getTime()) ? null : at.toISOString();
+/** A `datetime-local` value, read on the event's clock, as the ISO stamp the
+ *  backend stores. */
+function isoFrom(local: string, zone: string): string | null {
+  return wallInputToIso(local, zone);
 }
 
-/** A moment said the way the dashboard says dates. */
-function said(iso: string): string {
-  const at = new Date(Date.parse(iso));
-  return isNaN(at.getTime())
-    ? ''
-    : at.toLocaleString(undefined, {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
+/** A moment said in English on the event's clock: "12 Feb 2027, 19:00 AEDT". */
+function said(iso: string, zone: string): string {
+  return sayInZone(iso, zone);
 }
 
 /**
@@ -149,6 +150,7 @@ export default function MemorollConsole({
 }) {
   const router = useRouter();
   const record = memorollRecordFrom(event.detail_content_json_text);
+  const zone = eventZoneOr(record?.timeZone);
 
   /**
    * Mission control breathes while the event runs (owner's call,
@@ -229,8 +231,8 @@ export default function MemorollConsole({
   const stored = {
     name: event.host_name,
     shots: event.shot_limit,
-    opens: localInputFrom(event.starts_at),
-    reveal: localInputFrom(event.reveal_at || event.ends_at),
+    opens: localInputFrom(event.starts_at, zone),
+    reveal: localInputFrom(event.reveal_at || event.ends_at, zone),
     venue: record?.venue ?? '',
     address: record?.address ?? '',
     coverStyle: coverStyleFrom(event.cover_style),
@@ -425,8 +427,8 @@ export default function MemorollConsole({
     if (saving || uploading) return;
     setSaid(null);
 
-    const startsAt = isoFrom(opens);
-    const revealAt = isoFrom(reveal);
+    const startsAt = isoFrom(opens, zone);
+    const revealAt = isoFrom(reveal, zone);
     if (!startsAt || !revealAt) {
       setSaid({ kind: 'failed', problem: 'Both times need a valid moment.' });
       return;
@@ -583,8 +585,8 @@ export default function MemorollConsole({
           ) : null}
         </div>
         <p className={`mt-[8px] ${note}`}>
-          Opens {said(event.starts_at)} · reveals{' '}
-          {said(event.reveal_at || event.ends_at)} · guests scan into{' '}
+          Opens {said(event.starts_at, zone)} · reveals{' '}
+          {said(event.reveal_at || event.ends_at, zone)} · guests scan into{' '}
           <a
             href={`/memoroll/${event.code}`}
             target="_blank"
@@ -662,7 +664,7 @@ export default function MemorollConsole({
             />
           </label>
           <label className="flex flex-col gap-[6px]">
-            <span className={label}>Opens at</span>
+            <span className={label}>Opens at ({zoneLabel(zone)})</span>
             <input
               className={editing ? field : lockedField}
               readOnly={!editing}
@@ -672,7 +674,7 @@ export default function MemorollConsole({
             />
           </label>
           <label className="flex flex-col gap-[6px]">
-            <span className={label}>Reveals at</span>
+            <span className={label}>Reveals at ({zoneLabel(zone)})</span>
             <input
               className={editing ? field : lockedField}
               readOnly={!editing}
@@ -1025,7 +1027,7 @@ export default function MemorollConsole({
                       {guest.shots_used}
                     </td>
                     <td className="py-[8px] pr-[16px] text-[#667085]">
-                      {said(guest.joined_at)}
+                      {said(guest.joined_at, zone)}
                     </td>
                   </tr>
                 ))}

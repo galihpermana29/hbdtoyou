@@ -28,6 +28,7 @@ export function blankMemorollDraft(): MemorollDraft {
     shotsPerGuest: FEWEST_SHOTS,
     revealOn: '',
     revealAt: '',
+    timeZone: '',
   };
 }
 

@@ -1,4 +1,5 @@
 import type { Vibe } from '@/components/memoroll/creator/draft';
+import { isZone } from '@/lib/memoroll-timezone';
 
 /**
  * What a memoroll event's `detail_content_json_text` carries.
@@ -13,12 +14,18 @@ import type { Vibe } from '@/components/memoroll/creator/draft';
  * the 500m rule needs coordinates nobody collects, and shipping the stored
  * answer now means enforcement can arrive later with no migration. Decided
  * 2026-08-29.
+ *
+ * `timeZone` is the IANA zone of the event's venue (2026-12-24): the opening
+ * and the Reveal were typed on that clock, and the poster and the dashboard
+ * say them on it. A roll made before it was stored has none and was made in
+ * WIB - read it through `eventZoneOr` (memoroll-timezone.ts).
  */
 export interface MemorollRecord {
   vibe: Vibe;
   venue: string;
   address: string;
   onlyAtTheVenue: boolean;
+  timeZone?: string;
 }
 
 const VIBES: Vibe[] = ['wedding', 'birthday', 'moments'];
@@ -54,5 +61,6 @@ export function memorollRecordFrom(
     venue: typeof record.venue === 'string' ? record.venue : '',
     address: typeof record.address === 'string' ? record.address : '',
     onlyAtTheVenue: record.onlyAtTheVenue === true,
+    timeZone: isZone(record.timeZone) ? record.timeZone : undefined,
   };
 }

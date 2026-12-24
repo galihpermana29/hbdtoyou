@@ -1,7 +1,9 @@
 'use client';
 
+import { zoneChoiceLabel } from '@/lib/memoroll-timezone';
 import Field from '../ui/field';
 import { CalendarIcon, ClockIcon } from '../ui/icons';
+import { colour, type } from '../ui/tokens';
 import StepShell from './step-shell';
 
 /**
@@ -19,16 +21,21 @@ import StepShell from './step-shell';
  *
  * Its button is the one that says "Create Now" rather than Continue, because
  * this is the last thing asked before the roll exists.
+ *
+ * The hour is read on the same clock as the opening, the zone picked on the
+ * Time step, and the line under the fields says which (2026-12-24).
  */
 export default function RevealStep({
   revealOn,
   revealAt,
+  timeZone,
   onChange,
   onBack,
   onCreate,
 }: {
   revealOn: string;
   revealAt: string;
+  timeZone?: string;
   onChange: (patch: { revealOn?: string; revealAt?: string }) => void;
   onBack: () => void;
   onCreate: () => void;
@@ -57,6 +64,13 @@ export default function RevealStep({
           onChange={(value) => onChange({ revealAt: value })}
           icon={<ClockIcon className="h-[24px] w-[24px]" />}
         />
+        {timeZone ? (
+          <p
+            className={type.body}
+            style={{ color: colour.muted, fontFamily: 'var(--font-mr-body)' }}>
+            In {zoneChoiceLabel(timeZone)} time, the same as the opening.
+          </p>
+        ) : null}
       </div>
     </StepShell>
   );
